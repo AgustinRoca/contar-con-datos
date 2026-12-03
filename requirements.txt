@@ -1,0 +1,7 @@
+# Versiones probadas con Python 3.13: con ellas el pipeline reproduce
+# byte a byte data/processed/ y output/pieza_site.html.
+pandas==3.1.2
+numpy==2.5.5
+matplotlib==3.11.2
+pycountry==26.2.16
+openpyxl==3.1.5

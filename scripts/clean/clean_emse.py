@@ -11,13 +11,13 @@ perdidos ya codificados como NaN real). El único ajuste es cosmético:
      no nulos son enteros -- no toca ninguna columna con decimales reales (weight,
      promedios, etc.).
 
-Entrada:  data/raw/emse/2018/EMSE_DatosAbiertos.csv
+Entrada:  data/raw/emse/emse_datosabiertos.zip (se lee el CSV de adentro sin descomprimir)
 Salida:   data/clean/emse/emse_2018_clean.csv
 """
 import pandas as pd
 from pathlib import Path
 
-RAW = Path("data/raw/emse/2018/EMSE_DatosAbiertos.csv")
+RAW = Path("data/raw/emse/emse_datosabiertos.zip")
 OUT = Path("data/clean/emse/emse_2018_clean.csv")
 OUT.parent.mkdir(parents=True, exist_ok=True)
 

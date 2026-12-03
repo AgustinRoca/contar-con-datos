@@ -54,7 +54,7 @@ Genera tres salidas:
                                     Cloudflare Pages / Netlify, sin git).
 
 Uso:
-    python scripts/build_pieza.py
+    python scripts/build/build_pieza.py
 """
 import base64
 import json
