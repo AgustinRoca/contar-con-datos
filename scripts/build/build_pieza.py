@@ -26,26 +26,21 @@ HTML gigante:
 
 Este script hace el "armado": inyecta el texto y los graficos en el
 esqueleto, y despues pega el CSS dentro de <style> y el JS dentro de
-<script> (la plataforma de Artifacts no permite que el HTML publicado cargue
-un .css o .js externo en tiempo de ejecucion: tiene que ser un solo archivo
-autocontenido).
+<script>, para que cada version sea un unico HTML autocontenido (salvo el
+video).
 
 Ademas resuelve dos cosas que varian segun donde se publique cada version:
 
-  - el video del cierre: incrustado en base64 para el Artifact (un solo archivo
-    autocontenido); referenciado como output/media/*.mp4 aparte para los sitios
-    estaticos (asi el navegador lo puede pedir por partes en vez de cargar un
-    HTML de +10 MB).
+  - el video del cierre: referenciado como media/*.mp4 aparte (asi el
+    navegador lo puede pedir por partes en vez de cargar un HTML de +10 MB).
+    build(..., inline_video=True) lo incrusta en base64, por si alguna vez
+    hace falta un solo archivo; hoy ninguna salida lo usa.
   - la identidad del autor y la mencion al repositorio: "nombrada" (nombre real
-    + link al repo de GitHub personal) para el Artifact y para el sitio que va
-    en docs/ (github.io con nombre real); "anonima" (pseudonimo, sin link a
-    ningun repo identificable) para la entrega al concurso, que exige anonimato.
+    + link al repo de GitHub personal) para el sitio que va en docs/
+    (github.io); "anonima" (pseudonimo, sin link a ningun repo identificable)
+    para la entrega al concurso, que exigia anonimato.
 
-Genera tres salidas:
-  output/pieza_visual.html      -- Artifact (privado), SIN <!DOCTYPE>/<html>/
-                                    <head>/<body> propios porque la plataforma
-                                    de Artifacts pone los suyos al publicar.
-                                    Video inline, identidad nombrada.
+Genera dos salidas:
   output/pieza_site.html        -- documento HTML completo y valido, para
                                     docs/index.html (GitHub Pages con nombre
                                     real). Video externo, identidad nombrada.
@@ -237,9 +232,6 @@ def build(name: str, *, inline_video: bool, identity: str, full_document: bool) 
     print(f"Generado {path} ({len(doc):,} caracteres)".replace(",", "."))
 
 
-# pieza_visual.html (para el Artifact) ya no se usa; descomentar si hiciera
-# falta de nuevo.
-# build("pieza_visual.html", inline_video=True, identity="named", full_document=False)
 build("pieza_site.html", inline_video=False, identity="named", full_document=True)
 build("pieza_site_anon.html", inline_video=False, identity="anon", full_document=True)
 

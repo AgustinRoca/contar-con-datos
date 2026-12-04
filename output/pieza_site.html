@@ -1020,7 +1020,7 @@
           <button class="mode-btn" type="button" data-mode="soledad">Por frecuencia de soledad</button>
         </div>
         <div class="picto-wrap">
-          <div class="picto-grid" id="picto-emse" role="img" aria-label="100 estudiantes representativos de la EMSE 2018, agrupables por sexo o por frecuencia de soledad, coloreados segun intento, ideacion sin intento, o ninguna de las dos">
+          <div class="picto-grid" id="picto-emse" role="img" aria-label="Pictograma de estudiantes de la EMSE 2018, agrupable por sexo o por frecuencia de soledad; cada figura representa el 5% de los estudiantes del grupo y se colorea segun intento, ideacion sin intento, o ninguna de las dos">
           </div>
           <div class="picto-legend-row"><span class="picto-person" style="opacity:1;transform:none"></span><span>= 5% · <span class="source-tag">Fuente</span> EMSE 2018.</span></div>
           <div class="picto-legend-row">
@@ -1184,8 +1184,8 @@
   // se REPINTA por completo para cada modo, calculando la cantidad exacta
   // de figuras (enteras + una parcial recortada al final de cada categoria)
   // a partir de los conteos reales del SAT. Asi, "Todas juntas" siempre
-  // muestra exactamente 60 figuras enteras + 177/500 de una figura mas
-  // (30.177 personas / 500), sin fragmentos de mas ni de menos; y al
+  // muestra exactamente 30 figuras enteras + 177/1000 de una figura mas
+  // (30.177 personas / 1000), sin fragmentos de mas ni de menos; y al
   // agrupar por sexo o por franja etaria, cada grupo termina con una unica
   // figura recortada propia, en vez de heredar los cortes de otro modo.
   var PEOPLE_PER_ICON = 1000;
@@ -1268,8 +1268,8 @@
 
   // Encadena los sub-conteos (por ejemplo, masc/fem/sindet dentro de una
   // franja etaria) en una sola linea continua de personas, cortada cada
-  // PEOPLE_PER_ICON: cada figura entera representa exactamente 500
-  // personas, y solo la ULTIMA figura de esta categoria queda parcial
+  // perIcon unidades: cada figura entera representa exactamente perIcon
+  // (1000 personas en el SAT), y solo la ULTIMA figura de esta categoria queda parcial
   // (recortada al resto exacto). El "cursor" arranca en 0 para cada
   // categoria, asi los cortes de una categoria nunca se mezclan con los
   // de otra.
@@ -1280,8 +1280,8 @@
   // la misma celda, cada uno mostrando (via clip-path) solo su franja, para
   // que sigan pareciendo una unica figura y no infle el ancho del grupo.
   // subcounts: [{ attrs: {...}, count: N }, ...], encadenados en una sola
-  // linea continua cortada cada perIcon unidades (persona=1000, o
-  // punto-porcentual=1 para la EMSE). tooltip es el mismo para todos los
+  // linea continua cortada cada perIcon unidades (1000 personas para el SAT, o
+  // 5 puntos porcentuales para la EMSE). tooltip es el mismo para todos los
   // fragmentos de esta categoria (asi el "cursor" arranca en 0).
   function buildCategoryIcons(subcounts, tooltip, perIcon){
     var icons = [];
@@ -1337,7 +1337,7 @@
   // Pictograma de la EMSE (Parte III, id="picto-emse"): mismo criterio que
   // el de arriba. Los datos son porcentajes ponderados (EMSE 2018, n=56.981
   // estudiantes) que ya suman exactamente 100 por construccion; el "cursor"
-  // de PEOPLE_PER_ICON=1 (1 figura = 1 punto porcentual) se resetea en cada
+  // de EMSE_PER_ICON=5 (1 figura = 5 puntos porcentuales) se resetea en cada
   // categoria del modo activo (todos/sexo/frecuencia de soledad), y dentro
   // de cada una se encadena por resultado (intento/ideacion sin intento/
   // ninguna), pintando la fraccion exacta.
@@ -1563,7 +1563,7 @@
       var items = buckets[g];
       if (!items.length) return;
       // Dos (o mas) fragmentos pueden compartir el mismo "slot" (la misma
-      // figura de 500 personas, partida por color); en ese caso van
+      // figura, partida por color); en ese caso van
       // superpuestos en una unica celda en vez de una cada uno, para que el
       // corte de sexo no infle el ancho del grupo.
       var slotPos = {};

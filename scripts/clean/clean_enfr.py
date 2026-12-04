@@ -22,12 +22,10 @@ Lo que NO se toca (caveats de uso, no errores):
     82% de las filas). Se conservan las 3 columnas de ponderador tal cual
     vienen.
 
-Nota: se exploraron también las ediciones 2005, 2009 y 2013 (para chequear si
-el mismo gradiente por ingreso se repetía en años anteriores -- ver
-scripts/explore/explore_enfr_viz.py y explore_enfr_viz2.py), pero esa
-comparación no llegó a la pieza final y los raw de esas 3 ediciones no se
-versionaron en el repo. Para volver a correr esos dos scripts de exploración
-hace falta reconseguir esos 3 archivos a mano desde
+Nota: también se exploraron las ediciones 2005, 2009 y 2013 (para ver si el
+mismo gradiente por ingreso se repetía en años anteriores), pero esa
+comparación no llegó a la pieza final: ni sus datos crudos ni los scripts que
+la hacían quedaron en el repo. Los microdatos están en
 https://www.indec.gob.ar/indec/web/Nivel4-Tema-4-32-68.
 
 Entrada:  data/raw/enfr/2018/ENFR 2018 - Base usuario.txt
