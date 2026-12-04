@@ -141,7 +141,9 @@
 
   // attrs: objeto plano {nombreEnCamelCase: valor} -> se vuelca como
   // data-nombre-en-camel-case en el span (dataset hace la conversion sola).
-  function makePersonSpan(attrs, startFrac, endFrac, slot, tooltip){
+  // Solo la primera figura de cada categoria es enfocable con Tab (todas
+  // comparten el mismo tooltip), para no llenar la pagina de paradas de foco.
+  function makePersonSpan(attrs, startFrac, endFrac, slot, tooltip, focusable){
     var span = document.createElement('span');
     span.className = 'picto-person';
     Object.keys(attrs || {}).forEach(function(k){
@@ -151,7 +153,7 @@
     span.dataset.slot = slot;
     if (tooltip){
       span.setAttribute('data-tooltip', tooltip);
-      span.tabIndex = 0;
+      if (focusable) span.tabIndex = 0;
       if (tip) bindTooltip(span);
     }
     if (startFrac > 0 || endFrac < 1){
@@ -191,7 +193,7 @@
         var take = Math.min(remaining, space);
         var startFrac = cursor / perIcon;
         var endFrac = (cursor + take) / perIcon;
-        icons.push(makePersonSpan(sc.attrs, startFrac, endFrac, slot, tooltip));
+        icons.push(makePersonSpan(sc.attrs, startFrac, endFrac, slot, tooltip, icons.length === 0));
         remaining -= take;
         cursor += take;
         if (cursor >= perIcon) { cursor = 0; slot++; }
@@ -227,8 +229,9 @@
     icons.forEach(function(icon){ grid.appendChild(icon); });
   }
 
+  var PICTO_MODES = { 'picto-people': ['none', 'sex', 'edad'], 'picto-emse': ['none', 'sex', 'soledad'] };
   var peopleGrid = document.getElementById('picto-people');
-  if (peopleGrid) reserveMaxHeight(peopleGrid, renderPeoplePictogram, ['none', 'sex', 'edad']);
+  if (peopleGrid) reserveMaxHeight(peopleGrid, renderPeoplePictogram, PICTO_MODES['picto-people'], 'none');
 
   // Pictograma de la EMSE (Parte III, id="picto-emse"): mismo criterio que
   // el de arriba. Los datos son porcentajes ponderados (EMSE 2018, n=56.981
@@ -317,18 +320,19 @@
   }
 
   var emseGrid = document.getElementById('picto-emse');
-  if (emseGrid) reserveMaxHeight(emseGrid, renderEmsePictogram, ['none', 'sex', 'soledad']);
+  if (emseGrid) reserveMaxHeight(emseGrid, renderEmsePictogram, PICTO_MODES['picto-emse'], 'none');
 
   document.querySelectorAll('.picto-grid').forEach(function(grid){
-    var people = grid.querySelectorAll('.picto-person');
     if (reduceMotion || !('IntersectionObserver' in window)) {
-      people.forEach(function(p){ p.classList.add('shown'); });
+      grid.querySelectorAll('.picto-person').forEach(function(p){ p.classList.add('shown'); });
       return;
     }
     var io3 = new IntersectionObserver(function(entries){
       entries.forEach(function(e){
         if (e.isIntersecting) {
-          people.forEach(function(p, i){ setTimeout(function(){ p.classList.add('shown'); }, i * 11); });
+          // Se consulta aca (no al cargar) porque el grid puede haberse
+          // repintado entre tanto (cambio de modo o de ancho de ventana).
+          grid.querySelectorAll('.picto-person').forEach(function(p, i){ setTimeout(function(){ p.classList.add('shown'); }, i * 11); });
           io3.unobserve(e.target);
         }
       });
@@ -529,23 +533,36 @@
     });
   });
   // Recorre todos los modos de un pictograma una sola vez (sin que se note,
-  // es sincronico y termina dejando el grid en "none" antes de pintar) para
-  // que grid.dataset.reservedH quede establecido en el maximo desde el
-  // arranque, y el primer cambio de agrupacion no mueva la pagina.
-  function reserveMaxHeight(grid, renderFn, modes){
+  // es sincronico y termina dejando el grid en finalMode antes de pintar)
+  // para que grid.dataset.reservedH quede establecido en el maximo para el
+  // ancho actual, y cambiar de agrupacion no mueva la pagina.
+  function reserveMaxHeight(grid, renderFn, modes, finalMode){
+    delete grid.dataset.reservedH;
     modes.forEach(function(mode){
       renderFn(grid, mode);
       layoutPictogram(grid, mode);
     });
-    renderFn(grid, 'none');
-    layoutPictogram(grid, 'none');
+    renderFn(grid, finalMode);
+    layoutPictogram(grid, finalMode);
   }
 
+  // Al cambiar el ancho (no el alto: en moviles el alto cambia al
+  // scrollear, cuando aparece/desaparece la barra del navegador), la altura
+  // reservada se recalcula desde cero: si no, al agrandar la ventana quedaba
+  // la altura maxima de cuando era angosta, con una franja vacia.
+  var lastWidth = window.innerWidth;
   window.addEventListener('resize', function(){
+    if (window.innerWidth === lastWidth) return;
+    lastWidth = window.innerWidth;
     document.querySelectorAll('.mode-btn.selected').forEach(function(btn){
       var wrap = btn.parentElement.nextElementSibling;
       var grid = wrap.querySelector('.picto-grid');
-      layoutPictogram(grid, btn.dataset.mode);
+      var mode = btn.dataset.mode;
+      var renderFn = grid.id === 'picto-people' ? renderPeoplePictogram : (grid.id === 'picto-emse' ? renderEmsePictogram : null);
+      if (!renderFn){ layoutPictogram(grid, mode); return; }
+      var wasShown = !!grid.querySelector('.picto-person.shown');
+      reserveMaxHeight(grid, renderFn, PICTO_MODES[grid.id], mode);
+      if (wasShown) grid.querySelectorAll('.picto-person').forEach(function(p){ p.classList.add('shown'); });
     });
   });
 
