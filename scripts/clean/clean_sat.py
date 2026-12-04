@@ -36,7 +36,7 @@ df = pd.read_csv(RAW, encoding="utf-8")
 n_filas_in = len(df)
 
 # 1) Strip de espacios en todas las columnas de texto
-str_cols = df.select_dtypes(include="object").columns
+str_cols = df.select_dtypes(include=["object", "str"]).columns
 cambios_por_columna = {}
 for c in str_cols:
     antes = df[c]
