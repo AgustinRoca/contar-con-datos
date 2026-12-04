@@ -3,7 +3,7 @@
 
 PY ?= .venv/bin/python
 
-.PHONY: setup clean-data process build docs explore all lint check
+.PHONY: setup clean-data process build docs explore figures all lint check
 
 setup:
 	python3 -m venv .venv
@@ -32,11 +32,15 @@ docs: build
 explore: clean-data
 	for s in scripts/explore/explore_*.py; do $(PY) $$s || exit 1; done
 
+# Verifica que cada cifra publicada (graficos, pictogramas, texto) salga de data/clean/.
+figures: clean-data
+	$(PY) scripts/check/check_figures.py
+
 all: clean-data process docs
 
 lint:
 	$(PY) -m ruff check scripts
 
 # Corre todo y falla si algun archivo versionado cambio: chequeo de reproducibilidad.
-check: lint all explore
+check: lint all figures explore
 	git diff --exit-code -- data/processed output docs

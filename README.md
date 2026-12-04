@@ -15,7 +15,7 @@ make setup   # crea .venv e instala las versiones exactas de requirements.txt
 make all     # limpia los datos, procesa los insumos del mapa y arma la pieza
 ```
 
-Con las versiones de `requirements.txt`, `make all` reproduce byte a byte los archivos versionados en `data/processed/`, `output/` y `docs/`. `make check` corre todo y falla si algo cambió. Es lo mismo que corre CI en cada push.
+Con las versiones de `requirements.txt`, `make all` reproduce byte a byte los archivos versionados en `data/processed/`, `output/` y `docs/`. Los gráficos de `assets/svg/` y las cifras de los pictogramas están escritos a mano, así que `make figures` las recalcula desde `data/clean/` y falla si alguna no coincide. `make check` corre todo eso y falla si algo cambió. Es lo mismo que corre CI en cada push.
 
 | Comando | Qué hace |
 | --- | --- |
@@ -23,6 +23,7 @@ Con las versiones de `requirements.txt`, `make all` reproduce byte a byte los ar
 | `make process` | `data/raw/` → `data/processed/` (tasas de la OMS y mapa mundial) |
 | `make build` | Arma `output/pieza_site.html` y `output/pieza_site_anon.html` |
 | `make docs` | `build` y copia la versión con nombre a `docs/` |
+| `make figures` | Verifica que cada cifra publicada coincida con `data/clean/` |
 | `make explore` | Gráficos exploratorios en `output/exploracion/` (no versionado) |
 | `make lint` | `ruff` sobre `scripts/` |
 
@@ -37,6 +38,7 @@ Con las versiones de `requirements.txt`, `make all` reproduce byte a byte los ar
 | `scripts/clean/` | Un script de limpieza por fuente |
 | `scripts/process/` | Insumos derivados para el mapa mundial |
 | `scripts/explore/` | Exploración por fuente, no usada directamente en la pieza |
+| `scripts/check/check_figures.py` | Recalcula las cifras de la pieza y verifica que coincidan con los gráficos, el JS y el texto |
 | `scripts/build/build_pieza.py` | Inyecta texto y gráficos en el esqueleto y genera las versiones publicables |
 | `data/raw/` | Datos crudos de las fuentes que usa la pieza |
 | `data/processed/` | Datos derivados que consume la pieza |
