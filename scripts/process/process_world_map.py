@@ -19,8 +19,9 @@ Que hace, en orden:
   2. A cada pais/territorio que sigue existiendo como entidad propia le
      agrega fill (segun el bin de tasa que le toque, o gris si no hay dato
      de la OMS para ese codigo), stroke, y un data-tooltip con el valor
-     (Argentina ademas lleva su nombre adelante y una clase extra
-     "country-ar", para el marcador aparte que dibuja la pieza).
+     y el nombre del pais en castellano adelante (Argentina ademas lleva
+     una clase extra "country-ar", para el marcador aparte que dibuja la
+     pieza).
   3. Preserva el resto tal cual: mismo orden de paises, mismos <path d="...">
      (la geometria no se toca).
 
@@ -29,8 +30,11 @@ Entrada:  data/raw/world_map/world-map.svg
 Salida:   data/processed/world_map_country_level_inner.svg
 """
 import csv
+import gettext
 import re
 from pathlib import Path
+
+import pycountry
 
 RAW_MAP = Path("data/raw/world_map/world-map.svg")
 RAW_RATES = Path("data/processed/who_suicide_rate_by_country_2021.csv")
@@ -48,6 +52,43 @@ BINS = [
     (20.0, "#2b8e82"),
 ]
 TOP_COLOR = "#0e8074"  # 20 o mas
+
+
+# Nombres en castellano: la traduccion de pycountry (iso3166-1), salvo donde
+# falta o viene en forma de catalogo ("Bolivia, Estado plurinacional de").
+_ES = gettext.translation("iso3166-1", pycountry.LOCALES_DIR, languages=["es"])
+NAME_OVERRIDES = {
+    "bf": "Burkina Faso",
+    "bn": "Brunéi",
+    "bo": "Bolivia",
+    "cd": "República Democrática del Congo",
+    "ci": "Costa de Marfil",
+    "dz": "Argelia",
+    "fm": "Micronesia",
+    "km": "Comoras",
+    "la": "Laos",
+    "mv": "Maldivas",
+    "ne": "Níger",
+    "ps": "Palestina",
+    "ru": "Rusia",
+    "sa": "Arabia Saudita",
+    "sr": "Surinam",
+    "tn": "Túnez",
+    "tz": "Tanzania",
+    "ve": "Venezuela",
+}
+
+
+def spanish_name(iso2: str, fallback: str) -> str:
+    if iso2 in NAME_OVERRIDES:
+        return NAME_OVERRIDES[iso2]
+    country = pycountry.countries.get(alpha_2=iso2.upper())
+    if country is None:
+        return fallback
+    for name in (getattr(country, "common_name", None), country.name):
+        if name and _ES.gettext(name) != name:
+            return _ES.gettext(name)
+    return country.name
 
 
 def color_for(value: float) -> str:
@@ -141,8 +182,9 @@ def main() -> None:
             )
             block = inject_attrs(merged, color_for(value), tooltip, extra_class="country-ar")
         else:
-            _, value = info
-            block = inject_attrs(entity, color_for(value), f"{fmt(value)} cada 100.000 (OMS, 2021)")
+            location, value = info
+            tooltip = f"{spanish_name(eid, location)}: {fmt(value)} cada 100.000 (OMS, 2021)"
+            block = inject_attrs(entity, color_for(value), tooltip)
         out_blocks.append(block)
 
     OUT.write_text("".join(out_blocks), encoding="utf-8")
